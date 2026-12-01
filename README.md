@@ -31,12 +31,14 @@ contenu/
   editos/             un fichier par édito
   pages/              les pages fixes (à propos, mentions légales)
   blocs/              les textes et intégrations utilisés par la page d'accueil
+  traits/             les dessins en lignes simples, que le site redessine à la plume
 gabarits/page.html    le squelette commun à toutes les pages (en-tête, menu, pied de page)
 public/               les fichiers copiés tels quels : styles.css, favicon.svg, images
   crayon/             les motifs dessinés (explosions, hachures, taches, gribouillis, grain)
   polices/            les trois polices du site et leurs licences (Sedgwick Ave Display, Permanent Marker, Special Elite)
 build.mjs             le script qui assemble le site dans dist/
 outils/docs.mjs       le kit qui importe des documents Google Docs dans contenu/
+outils/plume.mjs      la plume : redessine les traits de contenu/traits/ dans images/plume/
 contenu/docs.json     la liste des documents Google reliés au site
 ```
 
@@ -138,7 +140,7 @@ Deux personnages dessinés restent en fond. En faisant défiler la page, ils ava
 </section>
 ```
 
-- **Les dessins** : une image par pose et par personnage (dessin à l'encre noire : PNG à fond transparent, SVG, ou scan sur papier clair ; il est collé sur un morceau de papier translucide), en pied, plus haute que large, toutes à la même taille, dans `public/images/`. Le premier dessin de la liste sert de pose de départ.
+- **Les dessins** : une image par pose et par personnage (dessin à l'encre noire : PNG à fond transparent, SVG, ou scan sur papier clair ; il est collé sur un morceau de papier translucide), en pied, plus haute que large, toutes à la même taille, dans `public/images/`. Le premier dessin de la liste sert de pose de départ. Le site peut aussi les fabriquer à partir d'un simple trait : voir « Dessiner à la plume ».
 - **Les poses** : `marche` entre deux répliques, `parle` pour celui qui parle, `ecoute` pour l'autre. Une réplique peut demander autre chose avec `data-pose` (celui qui parle) et `data-pose-autre` (l'autre) ; si la pose demandée n'existe pas, le premier dessin est utilisé.
 - **Les répliques** : `replique a` pour le personnage de gauche, `replique b` pour celui de droite.
 - **Une réplique criée** : ajouter `cri` (`class="replique b cri"`). Elle est écrite en gros, à la bombe, et secoue l'écran. À garder pour une ou deux répliques par scène.
@@ -147,6 +149,84 @@ Deux personnages dessinés restent en fond. En faisant défiler la page, ils ava
 - **La fin** : après la dernière réplique, les deux feuilles se rejoignent et se chevauchent. Avec `data-fin="depart"` sur `<section class="scene">`, le personnage de droite s'en va. Une pose `fin` est utilisée si elle existe.
 - **Le papier** : chaque personnage est collé au mur sur un morceau de feuille déchirée, avec un ruban rouge. Transparence, teinte et ombre se règlent en haut de la partie « Papier collé » de `public/styles.css` (`--papier-opacite`, `--papier`, `--ombre-papier`).
 - Si le lecteur a demandé moins d'animations à son appareil, rien ne bouge : les personnages restent en place et les bulles se succèdent.
+
+## Dessiner à la plume : du trait au dessin
+
+Le site sait fabriquer des dessins. On lui donne un **trait** : un dessin tout simple, fait de quelques lignes et de zones de gris, enregistré en SVG dans `contenu/traits/`. À chaque construction, `outils/plume.mjs` repasse dessus à la plume et range le résultat dans `images/plume/`, sous le même nom. Le dessin s'utilise ensuite comme n'importe quelle image :
+
+```html
+<img data-pose="marche" src="{{racine}}images/plume/perso-a-marche.svg" alt="">
+```
+
+Ce que fait la plume, comme une main :
+
+- **Pleins et déliés.** Le trait s'épaissit quand la plume descend, s'affine quand elle remonte. Une longue ligne qui monte est tracée dans l'autre sens : la plume tire, elle ne pousse pas.
+- **La main tremble**, et une forme fermée se referme en débordant un peu.
+- **L'encre s'épuise.** Le trait maigrit, accroche, le bec s'ouvre en deux rails ; puis la plume est rechargée et repart gras, parfois avec un pâté et des éclaboussures.
+- **Le remplissage.** Une forme coloriée est remplie à la plume, et cache ce qui a été tracé avant elle.
+
+Le même trait donne toujours le même dessin : rien n'est tiré au hasard d'une construction à l'autre.
+
+### Écrire un trait
+
+Un fichier SVG, dessiné dans un logiciel vectoriel (Inkscape, par exemple) ou écrit à la main. Son nom devient celui du dessin : minuscules sans accent, chiffres et tirets.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 600">
+<g fill="none" stroke="#111" stroke-width="3">
+<path d="M110 200 L100 560 L200 560 L190 200 Z" fill="#777"/>
+<circle cx="150" cy="130" r="50" fill="#fff"/>
+<circle cx="134" cy="126" r="4" fill="#000"/>
+<circle cx="168" cy="126" r="4" fill="#000"/>
+<path d="M132 152 C144 160 158 160 168 150" stroke-width="2"/>
+</g>
+</svg>
+```
+
+- **La taille** : `viewBox="0 0 300 600"` pour un personnage en pied, `viewBox="0 0 1600 700"` pour un décor. Une autre taille est ramenée à celles-là.
+- **Une ligne** (`path`, `line`, `polyline`, `polygon`, `rect`, `circle`, `ellipse`) est tracée à la plume. Son épaisseur (`stroke-width`) ne compte que par comparaison : une ligne deux fois plus épaisse que les autres sera plus appuyée.
+- **Une forme coloriée** (`fill`) est remplie selon son gris :
+
+  | Couleur de la forme | Remplissage |
+  | --- | --- |
+  | blanc | rien : le papier reste nu, mais la forme cache ce qui est derrière |
+  | gris clair (`#c4c4c4`) | hachures |
+  | gris moyen (`#888`) | gribouillis : un zigzag d'un seul geste |
+  | gris foncé (`#333`) | hachures croisées |
+  | noir | aplat d'encre |
+
+  Plus le gris est foncé, plus les lignes sont serrées. Les formes s'empilent dans l'ordre du fichier : la dernière passe devant.
+- **Réglages d'une forme** : `data-remplir="hachures"` (ou `gribouillis`, `croise`, `plein`, `blanc`, `gouache` pour un blanc opaque, `rien`) choisit le remplissage sans passer par la couleur ; `data-angle="20"` change la pente des hachures ; `data-espacement="6"` leur écart ; `data-poids="1.5"` appuie le trait. `stroke="none"` remplit sans tracer le contour.
+- **Ce qui est ignoré** : les textes et les images incrustées. Un scan ou une photo n'est pas un trait : on le dépose dans `public/images/` et on l'utilise tel quel.
+
+### Régler la plume
+
+Les réglages s'écrivent sur la balise `<svg>` du trait : `<svg … data-epaisseur="6" data-repasse="2">`.
+
+| Réglage | Départ | Effet |
+| --- | --- | --- |
+| `data-plume` | `pointue` | `pointue` : pleins en descendant, déliés en montant. `large` : bec plat tenu en biais, façon calligraphie |
+| `data-epaisseur` | `4.6` | largeur d'un plein |
+| `data-delie` | `0.16` | finesse des déliés (part du plein) |
+| `data-biais` | `35` | inclinaison du bec plat, en degrés |
+| `data-tremble` | `1` | tremblé de la main : `0` tiré à la règle, `2.5` main nerveuse |
+| `data-repasse` | `1` | passages sur chaque ligne : `2` ou `3` donnent un croquis repassé |
+| `data-encre` | `1` | autonomie entre deux bains : plus grand, la plume est moins souvent à sec |
+| `data-pates` | `1` | pâtés et éclaboussures : `0` aucun, `4` plume qui bave |
+| `data-angle` | `-38` | pente des hachures, en degrés |
+| `data-papier` | `0.5` | clarté du papier sous les formes remplies : `0` rien que de l'encre (très sombre sur le mur), `1` personnage découpé dans du papier blanc |
+| `data-variantes` | `1` | nombre de dessins tirés du même trait |
+| `data-graine` | | un mot ou un nombre : change les pâtés et le tremblé sans toucher au trait |
+
+**Le frémissement dessiné.** Avec `data-variantes="3"`, le trait `perso-a-parle.svg` donne `perso-a-parle.svg`, `perso-a-parle-2.svg` et `perso-a-parle-3.svg` : le même dessin refait trois fois, tremblé différent, pâtés à la même place. Les trois, posés sur la même pose d'une scène, alternent quand le personnage parle.
+
+Pour essayer un réglage sans reconstruire le site :
+
+```
+node outils/plume.mjs contenu/traits/perso-a-parle.svg essai.svg --epaisseur 6 --repasse 2
+```
+
+Les traits `contenu/traits/essai-*.svg` et l'article `contenu/articles/essai-scene-plume.html` servent de modèles. La construction s'arrête avec un message explicite si un trait est mal fait (pas de taille, tracé illisible, réglage inconnu).
 
 ## Un graphique dans un texte
 

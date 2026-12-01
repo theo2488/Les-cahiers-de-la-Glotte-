@@ -3,12 +3,14 @@
 //
 //   node build.mjs               construit le site
 //   node build.mjs --brouillons  inclut aussi les textes marqués « brouillon: oui »
+// Les traits de contenu/traits/ sont redessinés à la plume au passage (outils/plume.mjs).
 
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dessinerTraits, ErreurTrait } from './outils/plume.mjs';
 
 const RACINE = path.dirname(fileURLToPath(import.meta.url));
 const AVEC_BROUILLONS = process.argv.includes('--brouillons');
@@ -920,6 +922,15 @@ async function construire() {
   await mkdir(SORTIE, { recursive: true });
   await cp(path.join(RACINE, 'public'), SORTIE, { recursive: true });
 
+  // Les dessins à la plume : chaque trait de contenu/traits/ est redessiné dans images/plume/.
+  let dessins = [];
+  try {
+    dessins = await dessinerTraits(RACINE, SORTIE);
+  } catch (erreur) {
+    if (erreur instanceof ErreurTrait) throw new ErreurContenu(erreur.message);
+    throw erreur;
+  }
+
   // Accueil
   await ecrirePage(site, gabarit, { chemin: '', contenu: await rendreAccueil(contexte) });
 
@@ -1012,6 +1023,9 @@ ${rendreDuo(parType, { niveau: 2, lienVersTout: false })}`,
   console.log(
     `Site construit dans ${AVEC_REPERES ? 'reperes/ (mode repères, à ne pas publier)' : 'dist/'} : ${nombrePages} pages, ${parType.article.length} article(s), ${parType.edito.length} édito(s). Liens internes vérifiés.`,
   );
+  if (dessins.length > 0) {
+    console.log(`Plume : ${dessins.length} dessin(s) tracé(s) dans images/plume/ à partir des traits de contenu/traits/.`);
+  }
   const donnees = await verifierDonnees(site);
   console.log(
     donnees.services.length === 0

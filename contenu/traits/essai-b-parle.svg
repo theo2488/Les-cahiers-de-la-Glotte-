@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 600" data-variantes="3">
+<!-- Trait d'essai : personnage B, qui parle (poing levé, bouche ouverte). Trois variantes pour le frémissement. -->
+<g fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<!-- jambes -->
+<path d="M108 496 L104 558 L134 558 L140 496 Z" fill="#444" data-angle="-75"/>
+<path d="M160 496 L166 558 L196 558 L192 496 Z" fill="#444" data-angle="-15"/>
+<!-- chaussures -->
+<path d="M104 556 C90 558 82 568 84 582 L138 582 L134 556 Z" fill="#000"/>
+<path d="M166 556 L162 582 L216 582 C218 568 210 558 196 556 Z" fill="#000"/>
+<!-- manteau -->
+<path d="M112 262 C88 270 74 292 70 322 L56 486 C56 498 64 506 76 506 L224 506 C236 506 244 498 244 486 L230 322 C226 292 212 270 188 262 Z" fill="#777"/>
+<path d="M150 284 L153 504"/>
+<circle cx="163" cy="336" r="4" fill="#fff"/>
+<circle cx="164" cy="388" r="4" fill="#fff"/>
+<circle cx="165" cy="440" r="4" fill="#fff"/>
+<path d="M82 410 L118 414" stroke-width="2"/>
+<path d="M182 414 L218 410" stroke-width="2"/>
+<!-- manche gauche levée, poing fermé -->
+<path d="M36 196 C30 182 38 168 52 168 C66 168 72 182 68 196 C62 204 44 206 36 196 Z" fill="#fff"/>
+<path d="M42 182 L62 180 M41 190 L64 188" stroke-width="2"/>
+<path d="M114 282 L69 196 L45 208 L90 296 Z" fill="#777" data-angle="25"/>
+<!-- manche droite et moufle -->
+<path d="M230 424 C234 440 228 452 216 452 C204 452 200 440 202 424 Z" fill="#fff"/>
+<path d="M204 276 C224 300 234 350 234 404 C234 416 228 424 218 424 L202 424 C202 374 196 328 186 298 Z" fill="#777" data-angle="-85"/>
+<!-- écharpe -->
+<path d="M172 270 L180 346 L206 342 L194 266 Z" fill="#c4c4c4" data-angle="5"/>
+<path d="M182 346 L181 358 M190 345 L190 357 M198 344 L199 356" stroke-width="2"/>
+<path d="M104 244 C126 264 174 264 196 244 L200 268 C174 286 126 286 100 268 Z" fill="#c4c4c4" data-angle="80"/>
+<!-- tête -->
+<path d="M150 150 C182 150 200 172 200 200 C200 232 178 254 150 254 C122 254 100 232 100 200 C100 172 118 150 150 150 Z" fill="#fff"/>
+<!-- bonnet -->
+<circle cx="150" cy="120" r="13" fill="#555" data-angle="60"/>
+<path d="M98 196 C94 152 122 130 150 130 C178 130 206 152 202 196 C186 186 114 186 98 196 Z" fill="#2c2c2c"/>
+<path d="M98 196 C114 186 186 186 202 196 L202 212 C186 202 114 202 98 212 Z" fill="#b0b0b0" data-angle="90"/>
+<!-- lunettes et visage -->
+<circle cx="131" cy="218" r="13"/>
+<circle cx="169" cy="218" r="13"/>
+<path d="M144 216 C147 213 153 213 156 216" stroke-width="2"/>
+<circle cx="133" cy="219" r="2.6" fill="#000"/>
+<circle cx="167" cy="219" r="2.6" fill="#000"/>
+<path d="M139 239 C145 236 157 236 162 239 C160 250 142 251 139 239 Z" fill="#000"/>
+</g>
+</svg>

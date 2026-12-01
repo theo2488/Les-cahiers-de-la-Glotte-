@@ -1,6 +1,6 @@
 # Les cahiers du fond de la glotte — mémoire du projet
 
-Site statique (HTML/CSS, avec un seul script maison pour les scènes à personnages) d'un collectif qui écrit sur ce qui lui reste en travers de la gorge. `node build.mjs` construit `dist/` à partir de `contenu/`. Les textes peuvent venir de Google Docs via `node outils/docs.mjs` (voir `outils/LISEZMOI-docs.md`). Le README décrit le fonctionnement technique ; ce fichier garde ce qui ne se voit pas dans le code : les voix du collectif et la direction artistique.
+Site statique (HTML/CSS, avec un seul script maison pour les scènes à personnages) d'un collectif qui écrit sur ce qui lui reste en travers de la gorge. `node build.mjs` construit `dist/` à partir de `contenu/`, et redessine à la plume les traits de `contenu/traits/` (`outils/plume.mjs`). Les textes peuvent venir de Google Docs via `node outils/docs.mjs` (voir `outils/LISEZMOI-docs.md`). Le README décrit le fonctionnement technique ; ce fichier garde ce qui ne se voit pas dans le code : les voix du collectif et la direction artistique.
 
 Toujours écrire en français, avec la typographie française (le script corrige apostrophes et espaces avant `: ; ! ?`).
 
@@ -112,6 +112,19 @@ Dans un texte, un bloc `<section class="scene">` pose deux personnages dessinés
 - Le trait de celui qui parle frémit (filtre SVG créé par `scene.js`, ou alternance de plusieurs dessins de même pose). Décor facultatif `<img class="scene-decor">`, rendu en craie pâle. Fin de scène : les feuilles se rejoignent, ou `data-fin="depart"`.
 - L'article `contenu/articles/essai-scene-papier-colle.html` et les images `public/images/essai-*.svg` sont un essai de réglage, à retirer quand les vrais dessins seront en place.
 - Le bloc `<section class="defilement">` (texte qui défile devant une image fixe) reste en CSS seul.
+
+## Les dessins à la plume
+
+Demandé le 1er décembre 2026 : une fonction qui part d'un trait de dessin et fabrique les visuels « sous une forme de plume ». C'est `outils/plume.mjs` : un trait (SVG de lignes simples et de zones de gris, dans `contenu/traits/`) entre, un dessin à la plume sort dans `images/plume/`, à chaque construction. Mode d'emploi et réglages dans le README, « Dessiner à la plume ».
+
+- Tout se fait à la construction : aucun script n'est ajouté au site publié, la règle « un seul script » tient toujours.
+- La plume : pleins en descendant et déliés en montant (plume pointue, ou bec plat avec `data-plume="large"`), main qui tremble, encre qui s'épuise (trait sec, bec ouvert) puis recharge avec pâtés et éclaboussures. Les longs passages à rebours sont retracés dans le bon sens, comme le ferait une main.
+- Le gris d'une forme choisit son remplissage (hachures, gribouillis, hachures croisées, aplat) ; une forme remplie cache ce qui est derrière elle (caches SVG, pas d'aplat blanc).
+- `data-papier` (0,5 au départ) éclaire le papier sous les formes remplies. À 0, le dessin n'est que de l'encre : fidèle à un vrai dessin, mais presque illisible sur le papier translucide des scènes. À 1, le personnage devient une découpe blanche, trop claire pour la version sombre. Le collectif n'a pas encore tranché : garder 0,5 tant qu'il ne dit rien.
+- `data-variantes="3"` sur une pose donne trois dessins du même trait : c'est le frémissement dessiné des scènes (les pâtés et la place des hachures ne bougent pas, seul le tremblé change).
+- Le hasard est fixé par le nom du trait (et `data-graine`) : le même trait donne toujours le même dessin. Ne pas y mettre d'horloge ni de `Math.random()`.
+- Les traits `contenu/traits/essai-*.svg` et l'article `contenu/articles/essai-scene-plume.html` sont des essais de réglage, pas les dessins de l'artiste : à retirer quand les vrais dessins seront en place. Les anciens dessins d'essai en gribouillis (`public/images/essai-*.svg`) viennent d'une première tentative dont l'outil n'a pas été gardé dans le dépôt.
+- Pas encore fait : partir d'une photo ou d'un scan de croquis (il faudrait d'abord le vectoriser en lignes).
 
 ## Données personnelles (RGPD)
 

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 700" data-pates="0.6">
+<!-- Trait d'essai : un décor de rue (arbre nu, réverbère, mur d'affiches, banc, immeubles). -->
+<g fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<!-- sol -->
+<path d="M0 690 L1600 690"/>
+<!-- arbre nu -->
+<path d="M96 690 C100 600 92 520 104 440"/>
+<path d="M132 690 C128 610 136 530 126 444"/>
+<path d="M104 440 C90 400 60 380 30 370"/>
+<path d="M110 432 C112 380 96 330 100 270"/>
+<path d="M126 444 C150 400 180 380 214 350"/>
+<path d="M100 330 C80 310 70 290 64 258" stroke-width="2"/>
+<path d="M104 372 C124 350 134 320 152 296" stroke-width="2"/>
+<path d="M170 386 C176 360 190 344 198 316" stroke-width="2"/>
+<path d="M60 380 C50 360 44 340 46 314" stroke-width="2"/>
+<!-- réverbère -->
+<path d="M352 690 L350 214 C350 172 380 150 420 156" stroke-width="4"/>
+<path d="M330 690 L374 690" stroke-width="5"/>
+<path d="M410 148 L454 156 L446 186 L402 178 Z" fill="#000"/>
+<path d="M408 198 L396 236 M428 202 L428 244 M448 200 L462 236" stroke-width="2"/>
+<!-- mur d'affiches -->
+<path d="M560 690 L560 250 L1010 236 L1010 690"/>
+<rect x="610" y="320" width="130" height="190" fill="#d0d0d0" transform="rotate(-3 675 415)"/>
+<path d="M632 356 L716 350 M632 380 L720 374 M634 404 L700 400 M636 444 L718 438 M638 468 L692 464" stroke-width="2"/>
+<rect x="780" y="296" width="150" height="110" transform="rotate(4 855 351)"/>
+<path d="M800 356 C820 326 832 376 852 350 C872 324 884 372 908 344" stroke-width="4"/>
+<path d="M790 476 L802 440 L816 480 L832 438 L848 482 L864 440 L882 478 L902 444 L922 474" stroke-width="4"/>
+<path d="M700 566 C760 546 820 586 900 560"/>
+<path d="M580 622 L640 620 M660 644 L722 642 M940 602 L1000 600 M902 652 L972 650 M590 282 L650 280 M940 270 L996 268" stroke-width="2"/>
+<!-- banc -->
+<path d="M1088 690 L1340 690 L1304 674 L1126 674 Z" fill="#9a9a9a" stroke="none" data-angle="0"/>
+<path d="M1100 560 L1322 556"/>
+<path d="M1096 576 L1326 572"/>
+<path d="M1112 576 L1108 690 M1310 572 L1314 690"/>
+<path d="M1114 560 L1110 468 M1308 556 L1312 464"/>
+<path d="M1100 480 L1322 474 M1100 506 L1322 500 M1100 532 L1322 526" stroke-width="2"/>
+<!-- immeubles au loin -->
+<path d="M1390 690 L1390 300 L1492 300 L1492 690"/>
+<path d="M1492 404 L1600 404"/>
+<rect x="1410" y="330" width="24" height="34" fill="#555"/>
+<rect x="1450" y="330" width="24" height="34"/>
+<rect x="1410" y="392" width="24" height="34"/>
+<rect x="1450" y="392" width="24" height="34" fill="#555"/>
+<rect x="1410" y="454" width="24" height="34"/>
+<rect x="1450" y="454" width="24" height="34"/>
+<rect x="1410" y="516" width="24" height="34" fill="#555"/>
+<rect x="1450" y="516" width="24" height="34"/>
+<rect x="1516" y="436" width="26" height="36"/>
+<rect x="1560" y="436" width="26" height="36" fill="#555"/>
+<rect x="1516" y="504" width="26" height="36" fill="#555"/>
+<rect x="1560" y="504" width="26" height="36"/>
+</g>
+</svg>
