@@ -2,7 +2,7 @@
 
 Ce qui nous reste en travers de la gorge, on le met par écrit : des enquêtes chiffrées et des coups de gueule. Un site en HTML et CSS, façon graffiti des années 90 sur cahier d’écolier, en version sombre : dégradés de gris, noir, blanc, et du rouge en seconde encre. Les enquêtes s’affichent en noir sur blanc sur une réglure de cahier, les coups de gueule en blanc sur noir.
 
-Le site publié est fait de HTML et de CSS, plus un seul petit script maison (`public/scene.js`) chargé uniquement sur les pages qui ont une scène à personnages : aucun cookie, aucune police ou ressource chargée depuis un autre site : les polices sont hébergées avec le site. Un petit script, `build.mjs`, assemble les pages à partir des fichiers de `contenu/`. Il n'a besoin d'aucune installation en dehors de Node.js.
+Le site publié est fait de HTML et de CSS, plus deux petits scripts maison, chargés uniquement sur les pages qui s'en servent (`public/scene.js` pour les scènes à personnages, `public/glotte-serie.js` pour la série à la craie) : aucun cookie, aucune police ou ressource chargée depuis un autre site : les polices sont hébergées avec le site. Un petit script, `build.mjs`, assemble les pages à partir des fichiers de `contenu/`. Il n'a besoin d'aucune installation en dehors de Node.js.
 
 ## La voix des cahiers
 
@@ -147,6 +147,23 @@ Deux personnages dessinés restent en fond. En faisant défiler la page, ils ava
 - **La fin** : après la dernière réplique, les deux feuilles se rejoignent et se chevauchent. Avec `data-fin="depart"` sur `<section class="scene">`, le personnage de droite s'en va. Une pose `fin` est utilisée si elle existe.
 - **Le papier** : chaque personnage est collé au mur sur un morceau de feuille déchirée, avec un ruban rouge. Transparence, teinte et ombre se règlent en haut de la partie « Papier collé » de `public/styles.css` (`--papier-opacite`, `--papier`, `--ombre-papier`).
 - Si le lecteur a demandé moins d'animations à son appareil, rien ne bouge : les personnages restent en place et les bulles se succèdent.
+
+## Une série à la craie, tirée du texte
+
+Un tableau noir d'école en tête d'un texte : chaque phrase devient une case, tracée d'un seul geste par une craie blanche. Un narrateur dessiné façon graffiti dit la phrase dans une bulle, puis la ligne devient l'onde de la phrase (une bosse par mot) et fait surgir un ou deux motifs selon les mots reconnus. Chaque paragraphe du texte est un épisode. Le lecteur lit toute la série, rejoue une case ou passe de l'une à l'autre. La série est en nuances de gris, sans rouge.
+
+Coller ces deux lignes dans le texte, à l'endroit voulu :
+
+```html
+<section class="serie-trait"></section>
+<script src="{{racine}}glotte-serie.js" defer></script>
+```
+
+- Le script `public/glotte-serie.js` lit le texte courant de l'article où le bloc est posé : paragraphes, listes et citations. Il laisse de côté l'en-tête, les graphiques, les notes de marge, les scènes, et s'arrête à l'intertitre « Nos sources ».
+- Les motifs viennent d'un lexique (`LEX`, en haut du script) : des débuts de mots, sans accents, reliés à un dessin. Pour qu'un nouveau mot fasse surgir un motif, l'ajouter à la bonne ligne.
+- Le script est hébergé avec le site, ne charge rien d'ailleurs, ne collecte rien et ne dépose aucun cookie. Si le lecteur a demandé à son appareil de réduire les animations, les cases s'affichent déjà tracées.
+- Contrairement à `scene.js`, il n'est pas ajouté automatiquement par `build.mjs` et son adresse ne porte pas de numéro de version : après une modification du script, un lecteur peut garder l'ancienne version quelques minutes.
+- Posée pour la première fois le 7 décembre 2026 en tête du cahier n° 1. Vérifiée sur Chrome, sur ordinateur ; pas encore sur téléphone, ni sur Firefox et Safari.
 
 ## Un graphique dans un texte
 
