@@ -1,6 +1,6 @@
 # Les cahiers du fond de la glotte — mémoire du projet
 
-Site statique (HTML/CSS, avec un seul script maison pour les scènes à personnages) d'un collectif qui écrit sur ce qui lui reste en travers de la gorge. `node build.mjs` construit `dist/` à partir de `contenu/`. Les textes peuvent venir de Google Docs via `node outils/docs.mjs` (voir `outils/LISEZMOI-docs.md`). Le README décrit le fonctionnement technique ; ce fichier garde ce qui ne se voit pas dans le code : les voix du collectif et la direction artistique.
+Site statique (HTML/CSS, avec deux scripts maison : un pour les scènes à personnages, un pour la série à la craie) d'un collectif qui écrit sur ce qui lui reste en travers de la gorge. `node build.mjs` construit `dist/` à partir de `contenu/`. Les textes peuvent venir de Google Docs via `node outils/docs.mjs` (voir `outils/LISEZMOI-docs.md`). Le README décrit le fonctionnement technique ; ce fichier garde ce qui ne se voit pas dans le code : les voix du collectif et la direction artistique.
 
 Toujours écrire en français, avec la typographie française (le script corrige apostrophes et espaces avant `: ; ! ?`).
 
@@ -113,9 +113,24 @@ Dans un texte, un bloc `<section class="scene">` pose deux personnages dessinés
 - L'article `contenu/articles/essai-scene-papier-colle.html` et les images `public/images/essai-*.svg` sont un essai de réglage, à retirer quand les vrais dessins seront en place.
 - Le bloc `<section class="defilement">` (texte qui défile devant une image fixe) reste en CSS seul.
 
+## La série à la craie
+
+Dans un texte, le bloc `<section class="serie-trait">` suivi de `<script src="{{racine}}glotte-serie.js" defer></script>` transforme le texte courant de l'article en série dessinée : une case par phrase, un épisode par paragraphe (`public/glotte-serie.js`, mode d'emploi dans le README). Posée le 7 décembre 2026 en tête du cahier n° 1.
+
+Ce qui a été décidé avec le collectif (7 décembre 2026), à ne pas défaire sans lui :
+
+- Un tableau noir d'école, une craie grasse blanche qui trace chaque case d'un seul geste continu, sans jamais quitter le tableau.
+- Nuances de gris uniquement : tableau anthracite, craie blanc cassé, gris moyens pour les repassages et les traces d'éponge. Pas de rouge dans la série : c'est une exception voulue à la seconde encre du site.
+- Un présentateur-narrateur façon graffiti punk, grossier et gras : crête, œil, bouche grande ouverte, micro en main, torse hachuré, ombre portée. C'est lui qui parle.
+- Pas de légende sous la case : la phrase s'écrit mot après mot dans une bulle de narration qui part de sa bouche, au feutre (Permanent Marker).
+- Des ratures partout sur le dessin (motifs barrés, traits repassés), jamais sur le texte de la bulle, qui doit rester lisible.
+- Sous la bulle, la ligne devient l'onde de la phrase (une bosse par mot), puis un ou deux motifs tirés du lexique `LEX` du script.
+
+À savoir : le script n'est pas ajouté automatiquement par `build.mjs` et son adresse ne porte pas de numéro de version, contrairement à `scene.js`. La série a été posée directement sur `main`, à la demande du collectif, sans passer par une branche. Rendu vérifié sur Chrome, sur ordinateur ; pas encore sur téléphone.
+
 ## Données personnelles (RGPD)
 
-Le site ne collecte rien : aucun cookie, aucun traceur, aucun formulaire, rien chargé depuis un autre site. Un seul script est autorisé depuis le 26 novembre 2026 : `public/scene.js`, écrit pour le site et hébergé avec lui, qui anime les scènes à personnages et ne lit ni n'envoie aucune donnée. Ne pas ajouter d'autre script ni de bibliothèque extérieure. Garder cette ligne : ne jamais ajouter de mesure d'audience, de police ou de script hébergés ailleurs, ni de contenu intégré qui dépose des cookies (mettre un lien). Il n'y a pas de bandeau de consentement parce qu'il n'y a rien à consentir.
+Le site ne collecte rien : aucun cookie, aucun traceur, aucun formulaire, rien chargé depuis un autre site. Deux scripts sont autorisés, écrits pour le site et hébergés avec lui, qui ne lisent ni n'envoient aucune donnée : `public/scene.js` (depuis le 26 novembre 2026), qui anime les scènes à personnages, et `public/glotte-serie.js` (depuis le 7 décembre 2026), qui dessine la série à la craie. Ne pas ajouter d'autre script ni de bibliothèque extérieure. Garder cette ligne : ne jamais ajouter de mesure d'audience, de police ou de script hébergés ailleurs, ni de contenu intégré qui dépose des cookies (mettre un lien). Il n'y a pas de bandeau de consentement parce qu'il n'y a rien à consentir.
 
 La page `/donnees-personnelles/` et les mentions légales sont remplies depuis `rgpd` dans `site.config.json`. `build.mjs` (`verifierDonnees`) arrête la construction si le site charge quoi que ce soit depuis un hôte non déclaré dans `rgpd.services`. Tout changement qui touche aux données (service intégré, formulaire, lettre d'information) passe par cette déclaration et par une mise à jour de la page et de sa date.
 
