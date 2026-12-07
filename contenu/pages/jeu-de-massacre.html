@@ -1,0 +1,51 @@
+<!--
+titre: Le jeu de massacre de l'hémicycle
+resume: Un chamboule-tout parlementaire : on fait tomber les bancs de l'Assemblée à coups de boulettes d'amendements.
+script: jeu/main.js
+-->
+<p>Une récré entre deux cahiers. On roule des amendements en boulettes et on vise la tribune. Les députés sont des archétypes inventés : ici comme ailleurs, la colère vise le système, pas des personnes.</p>
+
+<section class="jeu" aria-labelledby="jeu-titre">
+<h2 id="jeu-titre" class="invisible">Partie en cours</h2>
+
+<dl class="jeu-tableau">
+<div><dt>Score</dt><dd id="jeu-score">0</dd></div>
+<div><dt>Manche</dt><dd id="jeu-manche">1 / 3</dd></div>
+<div><dt>Boulettes</dt><dd id="jeu-balles">3 / 3</dd></div>
+<div><dt>Record</dt><dd id="jeu-record">0</dd></div>
+</dl>
+
+<canvas id="jeu-scene" class="jeu-scene" width="960" height="540" tabindex="0" aria-label="Plateau de jeu : une pyramide de députés fictifs sur la tribune de l'hémicycle." aria-describedby="jeu-aide"></canvas>
+
+<p id="jeu-aide" class="jeu-aide">À la souris ou au doigt : appuie, tire vers l'arrière, lâche. Au clavier (clique d'abord sur le plateau) : flèches haut et bas pour l'angle, gauche et droite pour la puissance, Espace pour lancer.</p>
+
+<div class="jeu-commandes">
+<button id="jeu-btn-493" type="button">Recourir au 49.3</button>
+<button id="jeu-btn-suivante" type="button" hidden>Manche suivante</button>
+<button id="jeu-btn-rejouer" type="button" class="secondaire">Nouvelle législature</button>
+</div>
+
+<p id="jeu-annonce" class="jeu-annonce" role="status" aria-live="polite"></p>
+
+<noscript><p class="jeu-annonce">Le jeu a besoin de JavaScript. Le reste du site s'en passe très bien.</p></noscript>
+</section>
+
+<h2>Règlement intérieur</h2>
+<p>Trois manches, trois boulettes par manche. Chaque député renversé rapporte des points selon son archétype.</p>
+<ul class="jeu-archetypes">
+<li><span class="jeu-pastille frondeur"></span><strong>Le Frondeur</strong> : 10 points.</li>
+<li><span class="jeu-pastille rapporteur"></span><strong>Le Rapporteur</strong> : 15 points.</li>
+<li><span class="jeu-pastille absent"></span><strong>L'Absent</strong> : 2 points. Il n'était pas vraiment là.</li>
+<li><span class="jeu-pastille amendeur"></span><strong>L'Amendeur</strong> : 25 points. Lesté par sa pile d'amendements, il faut le toucher deux fois.</li>
+<li><span class="jeu-pastille perchoir"></span><strong>Le Perchoir</strong> : 50 points. Toujours tout en haut.</li>
+</ul>
+
+<h2>Procédures spéciales</h2>
+<ul>
+<li><strong>49.3</strong> : une fois par partie, la boulette suivante passe en force et renverse tout ce qu'elle touche, obstruction comprise.</li>
+<li><strong>Motion de censure</strong> : faire tomber tout l'hémicycle avant la fin de la manche rapporte 100 points, plus 40 par boulette pas encore lancée.</li>
+<li><strong>Remaniement</strong> : à chaque manche, les bancs sont redistribués et la pyramide grandit.</li>
+<li><strong>Dissolution</strong> : à la fin de la troisième manche, on compte les points.</li>
+</ul>
+
+<p class="jeu-mention">Œuvre satirique. Les personnages sont des archétypes fictifs : toute ressemblance avec des parlementaires existants serait fortuite. Rien n'est enregistré ni envoyé : le record s'efface quand on quitte la page.</p>

@@ -128,9 +128,19 @@ Ce qui a été décidé avec le collectif (7 décembre 2026), à ne pas défaire
 
 À savoir : le script n'est pas ajouté automatiquement par `build.mjs` et son adresse ne porte pas de numéro de version, contrairement à `scene.js`. La série a été posée directement sur `main`, à la demande du collectif, sans passer par une branche. Rendu vérifié sur Chrome, sur ordinateur ; pas encore sur téléphone.
 
+## Le jeu de massacre de l'hémicycle
+
+Page fixe `/jeu-de-massacre/` (`contenu/pages/jeu-de-massacre.html`), annoncée sur l'accueil par un bloc « La récré » (`contenu/blocs/jeu-de-massacre.html`). Ajoutée le 7 décembre 2026 à la demande du propriétaire du dépôt, sur une branche ; à faire valider par le collectif avant de fusionner.
+
+- Un chamboule-tout satirique : des boulettes d'amendements sur une pyramide de députés posée sur la tribune. Les députés sont des **archétypes fictifs** (Frondeur, Rapporteur, Absent, Amendeur, Perchoir) : jamais un parlementaire réel, ni son nom, ni son visage. C'est la règle commune : la colère vise le système, pas des personnes.
+- Dessiné dans la DA : mur gris, craie blanche, rouge en seconde encre, polices du site sur le canevas. Styles dans la section « Le jeu de massacre » à la fin de `public/styles.css`.
+- `public/jeu/game.js` est la logique pure (ni DOM, ni réseau, ni stockage) ; `public/jeu/main.js` gère le rendu et les commandes. Le record ne dure que le temps de la visite : rien n'est stocké.
+- La page charge son script par la ligne `script: jeu/main.js` de son en-tête. `build.mjs` (`balisesScriptPage`) ajoute alors le module avec un numéro de version tiré de tout le dossier, et une CSP stricte réservée à cette page (`CSP_PAGE_A_SCRIPT`). Ne pas mettre de `<script>` directement dans une page.
+- Tests : `node build.mjs && npm test` (`tests/jeu-de-massacre/`). Ils vérifient les règles du jeu, puis la sécurité : CSP de la page construite, aucun code en ligne, aucune API d'injection HTML, rien chargé d'ailleurs, rien de stocké ni d'envoyé. La CI (`tester.yml` sur les branches et les pull requests, et `publier.yml` avant chaque mise en ligne) les lance aussi.
+
 ## Données personnelles (RGPD)
 
-Le site ne collecte rien : aucun cookie, aucun traceur, aucun formulaire, rien chargé depuis un autre site. Deux scripts sont autorisés, écrits pour le site et hébergés avec lui, qui ne lisent ni n'envoient aucune donnée : `public/scene.js` (depuis le 26 novembre 2026), qui anime les scènes à personnages, et `public/glotte-serie.js` (depuis le 7 décembre 2026), qui dessine la série à la craie. Ne pas ajouter d'autre script ni de bibliothèque extérieure. Garder cette ligne : ne jamais ajouter de mesure d'audience, de police ou de script hébergés ailleurs, ni de contenu intégré qui dépose des cookies (mettre un lien). Il n'y a pas de bandeau de consentement parce qu'il n'y a rien à consentir.
+Le site ne collecte rien : aucun cookie, aucun traceur, aucun formulaire, rien chargé depuis un autre site. Trois scripts sont autorisés, écrits pour le site et hébergés avec lui, qui ne lisent, ne stockent ni n'envoient aucune donnée : `public/scene.js` (depuis le 26 novembre 2026), qui anime les scènes à personnages, `public/glotte-serie.js` (depuis le 7 décembre 2026), qui dessine la série à la craie, et `public/jeu/` (depuis le 7 décembre 2026), le jeu de massacre de l'hémicycle (voir plus bas). Ne pas ajouter d'autre script ni de bibliothèque extérieure. Garder cette ligne : ne jamais ajouter de mesure d'audience, de police ou de script hébergés ailleurs, ni de contenu intégré qui dépose des cookies (mettre un lien). Il n'y a pas de bandeau de consentement parce qu'il n'y a rien à consentir.
 
 La page `/donnees-personnelles/` et les mentions légales sont remplies depuis `rgpd` dans `site.config.json`. `build.mjs` (`verifierDonnees`) arrête la construction si le site charge quoi que ce soit depuis un hôte non déclaré dans `rgpd.services`. Tout changement qui touche aux données (service intégré, formulaire, lettre d'information) passe par cette déclaration et par une mise à jour de la page et de sa date.
 

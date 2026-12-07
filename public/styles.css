@@ -3100,3 +3100,155 @@ body::after {
     -webkit-text-stroke: 0;
   }
 }
+
+/* ==========================================================================
+   Le jeu de massacre de l'hémicycle (page /jeu-de-massacre/, script public/jeu/)
+   Le canevas dessine dans les mêmes couleurs : mur gris, craie blanche, rouge en seconde encre.
+   ========================================================================== */
+
+.jeu {
+  margin: 2rem 0 2.5rem;
+}
+
+.jeu [hidden] {
+  display: none !important;
+}
+
+.jeu-tableau {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+  margin: 0 0 1.25rem;
+}
+
+.jeu-tableau div {
+  padding: 0.3rem 0.5rem;
+  text-align: center;
+  border: var(--filet) solid var(--encre);
+  background: var(--mur-sombre, #131313);
+}
+
+.jeu-tableau div:nth-child(odd) {
+  transform: rotate(-1.2deg);
+}
+
+.jeu-tableau div:nth-child(even) {
+  transform: rotate(1deg);
+}
+
+.jeu-tableau dt {
+  font-family: var(--marqueur);
+  font-size: 0.8rem;
+  color: var(--encre-douce);
+}
+
+.jeu-tableau dd {
+  margin: 0;
+  font-family: var(--titre);
+  font-size: 1.6rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.jeu-scene {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #131313;
+  border: var(--trait) solid var(--encre);
+  box-shadow: var(--ombre) var(--ombre) 0 var(--rouge);
+  touch-action: none;
+  cursor: crosshair;
+  transform: rotate(-0.4deg);
+}
+
+.jeu-scene:focus-visible {
+  outline: 0.2rem dashed var(--rouge-vif, #ff4b3e);
+  outline-offset: 0.4rem;
+}
+
+.jeu .jeu-aide {
+  margin: 2rem 0 0.75rem;
+  font-size: 0.85rem;
+  color: var(--encre-douce);
+}
+
+.jeu-commandes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.jeu-commandes button {
+  padding: 0.45rem 1rem;
+  font-family: var(--marqueur);
+  font-size: 1rem;
+  color: var(--fond);
+  background: var(--encre);
+  border: var(--filet) solid var(--encre);
+  cursor: pointer;
+  transform: rotate(-1.5deg);
+}
+
+.jeu-commandes button:nth-child(even) {
+  transform: rotate(1.2deg);
+}
+
+.jeu-commandes button:hover {
+  box-shadow: 0.25rem 0.25rem 0 var(--rouge);
+}
+
+.jeu-commandes button:focus-visible {
+  outline: 0.2rem dashed var(--rouge-vif, #ff4b3e);
+  outline-offset: 0.2rem;
+}
+
+.jeu-commandes button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+#jeu-btn-493 {
+  color: var(--blanc);
+  background: var(--rouge);
+  border-color: var(--rouge);
+}
+
+.jeu-commandes .secondaire {
+  color: var(--encre);
+  background: transparent;
+}
+
+.jeu .jeu-annonce {
+  min-height: 1.6em;
+  margin: 1rem 0 0;
+  font-family: var(--marqueur);
+  color: var(--rouge-vif, #ff4b3e);
+}
+
+.jeu-pastille {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-right: 0.5rem;
+  vertical-align: -0.1rem;
+  border: var(--filet) solid var(--encre);
+}
+
+.jeu-pastille.frondeur { background: #e10600; }
+.jeu-pastille.rapporteur { background: #d9d9d9; }
+.jeu-pastille.absent { background: #5a5a5a; border-style: dashed; }
+.jeu-pastille.amendeur { background: #9a9a9a; }
+.jeu-pastille.perchoir { background: #fff; }
+
+.texte .jeu-mention {
+  font-size: 0.85rem;
+  color: var(--encre-douce);
+}
+
+@media (max-width: 40rem) {
+  .jeu-tableau {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
