@@ -50,6 +50,7 @@ contenu/docs.json     la liste des documents Google reliés au site
 /a-propos/                page fixe
 /mentions-legales/        page fixe
 /donnees-personnelles/    page fixe : ce que le site sait du lecteur, et ses droits
+/jeu-de-massacre/         page fixe : le jeu de massacre de l'hémicycle
 /plan-du-site/            plan du site, généré automatiquement
 /rss.xml  /sitemap.xml  /robots.txt
 ```
@@ -185,6 +186,24 @@ Les chiffres se tracent directement dans la page, en HTML et CSS, sans image : b
 - `<ul class="barres ecart">` trace des hausses et des baisses autour d'un trait zéro : `--v` est alors la valeur en points, et les baisses portent `class="baisse rouge"`.
 - Une courbe se dessine en SVG dans la page (`<svg class="courbe">`), avec une description dans `aria-label`.
 - Toujours une ligne de source sous le graphique.
+
+## Le jeu de massacre de l'hémicycle
+
+Une page de récré, `/jeu-de-massacre/` : un chamboule-tout satirique où l'on fait tomber une pyramide de députés **fictifs** à coups de boulettes d'amendements. Trois manches de trois boulettes, un 49.3 par partie, une motion de censure si tout tombe. Le jeu se joue à la souris, au doigt ou au clavier.
+
+- Le texte de la page : `contenu/pages/jeu-de-massacre.html`. Le bloc qui l'annonce sur l'accueil : `contenu/blocs/jeu-de-massacre.html`.
+- Le jeu : `public/jeu/game.js` (les règles et la physique) et `public/jeu/main.js` (le dessin et les commandes). Les styles sont à la fin de `public/styles.css`.
+- Une page fixe peut charger son propre script avec une ligne `script: dossier/fichier.js` dans son en-tête (fichier rangé dans `public/`). La page reçoit alors une politique de sécurité du contenu (CSP) stricte : seuls les fichiers du site peuvent s'y exécuter ou s'y charger.
+- Rien n'est stocké ni envoyé : le record s'efface quand on quitte la page.
+
+Pour lancer les tests (règles du jeu et contrôles de sécurité sur la page construite) :
+
+```
+node build.mjs
+npm test
+```
+
+GitHub les lance aussi sur chaque branche et chaque pull request (`.github/workflows/tester.yml`), et avant chaque mise en ligne : si un test échoue, rien n'est publié.
 
 ## Mise en ligne
 

@@ -28,6 +28,8 @@ jobs:
           node-version-file: .nvmrc
       # S'arrête si un lien est cassé ou si un contenu extérieur n'est pas déclaré (RGPD).
       - run: node build.mjs
+      # S'arrête si un test du jeu de massacre échoue (logique, sécurité, données).
+      - run: node tests/jeu-de-massacre/lancer.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

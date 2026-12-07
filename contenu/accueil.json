@@ -9,6 +9,12 @@
       "ton": "blanc"
     },
     {
+      "bloc": "texte",
+      "titre": "La récré : le jeu de massacre de l'hémicycle",
+      "fichier": "jeu-de-massacre.html",
+      "ton": "noir"
+    },
+    {
       "bloc": "integration",
       "titre": "Bloc d'intégration",
       "fichier": "integration-exemple.html",

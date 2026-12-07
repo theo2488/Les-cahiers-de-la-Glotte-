@@ -1,0 +1,31 @@
+# Construit le site et lance les tests sur chaque branche et chaque pull request, sans rien publier.
+name: Tester le site
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+
+# Droits minimaux : le jeton ne peut que lire le dépôt.
+permissions:
+  contents: read
+
+concurrency:
+  group: tester-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tester:
+    name: Construire et tester
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      # S'arrête si un lien est cassé ou si un contenu extérieur n'est pas déclaré (RGPD).
+      - run: node build.mjs
+      - run: node tests/jeu-de-massacre/lancer.mjs

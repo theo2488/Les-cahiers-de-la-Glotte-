@@ -5,7 +5,7 @@
 //   node build.mjs --brouillons  inclut aussi les textes marqués « brouillon: oui »
 
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -298,10 +298,49 @@ async function lirePages() {
       chemin: identifiant,
       titre: typographier(meta.titre),
       resume: typographier(meta.resume),
+      script: lireScriptPage(meta.script, relatif),
       corps: typographierHtml(corps),
     });
   }
   return pages;
+}
+
+// Script propre à une page fixe : ligne « script: dossier/fichier.js » de son en-tête, fichier rangé
+// dans public/. Il est chargé comme module, et la page reçoit une politique de sécurité du contenu
+// stricte : seuls les fichiers du site peuvent s'y exécuter ou s'y charger, rien ne part ailleurs.
+const CSP_PAGE_A_SCRIPT = [
+  "default-src 'none'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self'",
+  "font-src 'self'",
+  "connect-src 'none'",
+  "media-src 'none'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+].join('; ');
+
+function lireScriptPage(valeur, fichier) {
+  if (valeur === undefined) return null;
+  if (!/^[a-z0-9-]+\/[a-z0-9-]+\.js$/.test(valeur)) {
+    throw new ErreurContenu(`${fichier} : « script: ${valeur} » doit désigner un fichier de public/, par exemple « jeu/main.js ».`);
+  }
+  if (!existsSync(path.join(RACINE, 'public', valeur))) {
+    throw new ErreurContenu(`${fichier} : le script public/${valeur} n'existe pas.`);
+  }
+  return valeur;
+}
+
+// Le numéro de version est tiré de tout le dossier du script : si un de ses modules change,
+// l'adresse change aussi et le navigateur recharge la page entière.
+function balisesScriptPage(script) {
+  const dossier = path.join(RACINE, 'public', path.dirname(script));
+  const empreinte = createHash('sha256');
+  for (const nom of readdirSync(dossier).sort()) empreinte.update(nom).update(readFileSync(path.join(dossier, nom)));
+  return `<meta http-equiv="Content-Security-Policy" content="${CSP_PAGE_A_SCRIPT}">
+<meta name="referrer" content="no-referrer">
+<script type="module" src="{{racine}}${script}?v=${empreinte.digest('hex').slice(0, 10)}"></script>`;
 }
 
 async function lireBloc(fichier, origine) {
@@ -955,6 +994,7 @@ ${rendreDuo(parType, { niveau: 2, lienVersTout: false })}`,
       chemin: page.chemin,
       titre: page.titre,
       description: page.resume,
+      balises: page.script ? balisesScriptPage(page.script) : '',
       contenu: rendrePageSimple(page, site),
     });
   }
