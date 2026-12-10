@@ -3150,6 +3150,69 @@ body::after {
   font-variant-numeric: tabular-nums;
 }
 
+/* Le texte à l'ordre du jour : un papier collé de travers, son scrutin en dessous. */
+.jeu-loi {
+  margin: 0 0 1.5rem;
+  padding: 0.6rem 0.9rem 0.75rem;
+  color: var(--noir, #0b0b0b);
+  background: var(--blanc, #fff);
+  border-left: 0.5rem solid var(--rouge);
+  transform: rotate(0.6deg);
+}
+
+.jeu .jeu-loi p {
+  margin: 0;
+  color: inherit;
+  transform: none;
+}
+
+.jeu .jeu-loi .jeu-loi-nature {
+  font-family: var(--marqueur);
+  font-size: 0.8rem;
+  color: var(--rouge);
+}
+
+.jeu .jeu-loi .jeu-loi-titre {
+  font-family: var(--marqueur);
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
+
+.jeu-scrutin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.5rem 0 0;
+}
+
+.jeu-scrutin div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.jeu-scrutin dt {
+  font-family: var(--marqueur);
+  font-size: 0.8rem;
+}
+
+.jeu-scrutin dd {
+  margin: 0;
+  font-family: var(--titre);
+  font-size: 1.3rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.jeu-scrutin .contre {
+  color: var(--rouge);
+}
+
+.jeu-scrutin .abstention,
+.jeu-scrutin .absent {
+  color: #5a5a5a;
+}
+
 .jeu-scene {
   display: block;
   width: 100%;
@@ -3236,10 +3299,11 @@ body::after {
   border: var(--filet) solid var(--encre);
 }
 
+.jeu-pastille.godillot { background: #d9d9d9; }
 .jeu-pastille.frondeur { background: #e10600; }
-.jeu-pastille.rapporteur { background: #d9d9d9; }
+.jeu-pastille.amendeur { background: #a30500; }
+.jeu-pastille.abstentionniste { background: #9a9a9a; }
 .jeu-pastille.absent { background: #5a5a5a; border-style: dashed; }
-.jeu-pastille.amendeur { background: #9a9a9a; }
 .jeu-pastille.perchoir { background: #fff; }
 
 .texte .jeu-mention {

@@ -4,7 +4,12 @@
  * Module pur : aucun accès au DOM, au réseau ni au stockage, pour pouvoir
  * être testé à l'identique dans Node et dans le navigateur.
  * Toutes les entrées venant de l'interface sont validées ici.
+ *
+ * Chaque manche met un texte à l'ordre du jour (tiré de lois.js). La pyramide est composée
+ * à la proportionnelle de son scrutin, et la manche se termine par une promulgation, un rejet
+ * ou une censure.
  */
+import { composerPyramide, estPiege, melanger, tirerLois, validerLoi } from './lois.js';
 
 export const WORLD = Object.freeze({ width: 960, height: 540, floorY: 510, gravity: 1300 });
 export const TABLE = Object.freeze({ x: 600, top: 400, width: 320 });
@@ -17,6 +22,8 @@ export const RULES = Object.freeze({
   ballsPerRound: 3,
   censureBonus: 100,
   ballBonus: 40,
+  promulgationBonus: 80,
+  bonus493: 40,
   supportOverlap: 0.25,
 });
 
@@ -27,15 +34,16 @@ const MAX_SETTLE = 3;
 /**
  * Archétypes fictifs : aucun ne représente un député réel (la colère vise le système, pas des personnes).
  * Couleurs de la DA du site : gris, blanc, et le rouge en seconde encre.
+ * « vote » relie l'archétype à une colonne du scrutin ; le Perchoir préside et ne vote pas.
  */
 export const ARCHETYPES = Object.freeze({
-  frondeur: Object.freeze({ label: 'Le Frondeur', short: 'FRONDEUR', points: 10, hp: 1, color: '#e10600' }),
-  rapporteur: Object.freeze({ label: 'Le Rapporteur', short: 'RAPPORTEUR', points: 15, hp: 1, color: '#d9d9d9' }),
-  absent: Object.freeze({ label: "L'Absent", short: 'ABSENT', points: 2, hp: 1, color: '#5a5a5a' }),
-  amendeur: Object.freeze({ label: "L'Amendeur", short: 'AMENDEUR', points: 25, hp: 2, color: '#9a9a9a' }),
-  perchoir: Object.freeze({ label: 'Le Perchoir', short: 'PERCHOIR', points: 50, hp: 1, color: '#ffffff' }),
+  godillot: Object.freeze({ label: 'Le Godillot', short: 'GODILLOT', vote: 'pour', points: 10, hp: 1, color: '#d9d9d9' }),
+  frondeur: Object.freeze({ label: 'Le Frondeur', short: 'FRONDEUR', vote: 'contre', points: 15, hp: 1, color: '#e10600' }),
+  amendeur: Object.freeze({ label: "L'Amendeur", short: 'AMENDEUR', vote: 'contre', points: 25, hp: 2, color: '#a30500' }),
+  abstentionniste: Object.freeze({ label: "L'Abstentionniste", short: 'ABSTENTION', vote: 'abstention', points: 5, hp: 1, color: '#9a9a9a' }),
+  absent: Object.freeze({ label: "L'Absent", short: 'ABSENT', vote: 'absent', points: 2, hp: 1, color: '#5a5a5a' }),
+  perchoir: Object.freeze({ label: 'Le Perchoir', short: 'PERCHOIR', vote: null, points: 50, hp: 1, color: '#ffffff' }),
 });
-const POOL = Object.freeze(['frondeur', 'frondeur', 'rapporteur', 'rapporteur', 'absent', 'amendeur']);
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
@@ -60,15 +68,38 @@ export function makeBox(id, type, x, y, row) {
   const a = ARCHETYPES[type];
   if (!a) throw new Error(`Archétype inconnu : ${type}`);
   return {
-    id, type, row, x, y, w: BOX.w, h: BOX.h,
-    hp: a.hp, points: a.points, state: 'standing',
+    id, type, row, x, y, w: BOX.w, h: BOX.h, homeX: x, homeY: y,
+    vote: a.vote, hp: a.hp, points: a.points, state: 'standing', locked: false,
     vx: 0, vy: 0, angle: 0, spin: 0, wobble: 0, hitCooldown: 0, hits: [],
   };
 }
 
-/** Construit la pyramide d'une manche. Le tirage des archétypes fait office de remaniement. */
-export function buildRound(round, rng) {
+/**
+ * Les archétypes d'une pyramide de `places` boîtes, à la proportionnelle du scrutin :
+ * les Pour deviennent des Godillots, les Contre des Frondeurs (un sur trois est un Amendeur),
+ * puis les Abstentionnistes et les Absents. L'ordre est mélangé : c'est le remaniement.
+ */
+export function typesPourLoi(loi, places, rng) {
+  const c = composerPyramide(loi.votes, places);
+  const amendeurs = Math.floor(c.contre / 3);
+  const types = [
+    ...Array(c.pour).fill('godillot'),
+    ...Array(c.contre - amendeurs).fill('frondeur'),
+    ...Array(amendeurs).fill('amendeur'),
+    ...Array(c.abstention).fill('abstentionniste'),
+    ...Array(c.absent).fill('absent'),
+  ];
+  return melanger(types, rng);
+}
+
+/** Construit la pyramide d'une manche à partir du scrutin du texte à l'ordre du jour. */
+export function buildRound(round, rng, loi) {
+  const defauts = validerLoi(loi);
+  if (defauts.length > 0) throw new Error(`Texte invalide : ${defauts.join(', ')}`);
   const rows = rowsForRound(round);
+  const total = rows.reduce((s, n) => s + n, 0);
+  const types = typesPourLoi(loi, total - 1, rng);
+  const locked = estPiege(loi);
   const boxes = [];
   const cx = TABLE.x + TABLE.width / 2;
   let id = 0;
@@ -77,8 +108,10 @@ export function buildRound(round, rng) {
     const x0 = cx - rowWidth / 2;
     const y = TABLE.top - (row + 1) * BOX.h;
     for (let i = 0; i < count; i++) {
-      const type = row === rows.length - 1 ? 'perchoir' : POOL[Math.floor(rng() * POOL.length)];
-      boxes.push(makeBox(id++, type, x0 + i * (BOX.w + BOX.gap), y, row));
+      const type = row === rows.length - 1 ? 'perchoir' : types[id];
+      const box = makeBox(id++, type, x0 + i * (BOX.w + BOX.gap), y, row);
+      box.locked = locked;
+      boxes.push(box);
     }
   });
   return boxes;
@@ -108,9 +141,17 @@ export function updateSupport(boxes) {
   return fallen;
 }
 
-/** Applique un coup à une boîte. Renvoie true si elle tombe. */
+/**
+ * Applique un coup à une boîte. Renvoie true si elle tombe.
+ * Une boîte verrouillée (texte sans majorité) ne cède qu'au 49.3.
+ */
 export function hitBox(box, vx, vy, superBall = false) {
   if (box.state !== 'standing' || box.hitCooldown > 0) return false;
+  if (box.locked && !superBall) {
+    box.wobble = 0.35;
+    box.hitCooldown = 0.15;
+    return false;
+  }
   if (superBall || box.hp <= 1) {
     box.hp = 0;
     box.state = 'falling';
@@ -125,17 +166,27 @@ export function hitBox(box, vx, vy, superBall = false) {
   return false;
 }
 
-export function createGame(seed = 1) {
+/**
+ * Nouvelle partie. Les textes sont tirés au sort dans la base ; `options.lois` permet d'en
+ * imposer la liste (un par manche), pour les tests.
+ */
+export function createGame(seed = 1, options = {}) {
   const rng = createRng(seed);
+  const lois = options.lois ? [...options.lois] : tirerLois(rng, RULES.rounds);
+  if (lois.length < RULES.rounds) throw new Error(`Il faut ${RULES.rounds} textes, un par manche`);
   return {
     rng,
     round: 0,
     ballsLeft: RULES.ballsPerRound,
     score: 0,
-    boxes: buildRound(0, rng),
+    lois,
+    loi: lois[0],
+    issues: [], // une entrée par manche terminée : { id, issue, bonus }
+    boxes: buildRound(0, rng, lois[0]),
     ball: null,
     phase: 'aiming', // aiming | flying | roundOver | gameOver
-    used493: false,
+    used493: false, // le 49.3 « ordinaire », une fois par partie
+    round493: false, // un 49.3 a été lancé pendant cette manche
     armed493: false,
     settle: 0,
   };
@@ -153,7 +204,9 @@ export function launch(game, vx, vy) {
     r: BALL.radius, life: 0, super: game.armed493, done: false,
   };
   if (game.armed493) {
-    game.used493 = true;
+    // Sur un texte budgétaire, le 49.3 ne s'use pas.
+    if (!estPiege(game.loi)) game.used493 = true;
+    game.round493 = true;
     game.armed493 = false;
   }
   game.ballsLeft -= 1;
@@ -162,9 +215,15 @@ export function launch(game, vx, vy) {
   return true;
 }
 
-/** Engage le 49.3 pour la prochaine balle : une seule fois par partie. */
+/** Le 49.3 est-il disponible ? Sans limite sur un piège budgétaire, une fois par partie ailleurs. */
+export function peutArmer493(game) {
+  if (game.armed493 || game.phase !== 'aiming') return false;
+  return estPiege(game.loi) || !game.used493;
+}
+
+/** Engage le 49.3 pour la prochaine balle. */
 export function arm493(game) {
-  if (game.used493 || game.armed493 || game.phase !== 'aiming') return false;
+  if (!peutArmer493(game)) return false;
   game.armed493 = true;
   return true;
 }
@@ -172,7 +231,9 @@ export function arm493(game) {
 export function nextRound(game) {
   if (game.phase !== 'roundOver') return false;
   game.round += 1;
-  game.boxes = buildRound(game.round, game.rng);
+  game.loi = game.lois[game.round];
+  game.round493 = false;
+  game.boxes = buildRound(game.round, game.rng, game.loi);
   game.ballsLeft = RULES.ballsPerRound;
   game.ball = null;
   game.phase = 'aiming';
@@ -278,6 +339,10 @@ function substep(game, h, events) {
         ball.vx *= keep;
         ball.vy *= keep;
       } else if (!ball.super) {
+        if (b.locked && !ball.bloque) {
+          ball.bloque = true; // signalé une seule fois par lancer
+          events.push({ type: 'bloque', x: ball.x, y: ball.y });
+        }
         bounce(ball, c, 0.35);
       }
     }
@@ -297,18 +362,43 @@ function substep(game, h, events) {
   for (const f of updateSupport(game.boxes)) award(game, f, events);
 }
 
+/**
+ * Le sort du texte en fin de manche :
+ * - « censure » : tout l'hémicycle est tombé, le gouvernement aussi, le texte est rejeté ;
+ * - « adoptee-493 » : un 49.3 a été lancé et la censure a échoué, le texte passe sans vote ;
+ * - « promulguee » : il reste plus de Pour que de Contre debout ;
+ * - « rejetee » : la majorité n'y est pas (ou c'était un piège et le 49.3 n'a pas servi).
+ */
+export function issueDeLaManche(game) {
+  const debout = game.boxes.filter((b) => b.state === 'standing');
+  if (debout.length === 0) return 'censure';
+  if (game.round493) return 'adoptee-493';
+  if (estPiege(game.loi)) return 'rejetee';
+  const pour = debout.filter((b) => b.vote === 'pour').length;
+  const contre = debout.filter((b) => b.vote === 'contre').length;
+  return pour > contre ? 'promulguee' : 'rejetee';
+}
+
 function endThrow(game, events) {
   game.ball = null;
   const standing = game.boxes.some((b) => b.state === 'standing');
-  if (!standing) {
-    const bonus = RULES.censureBonus + game.ballsLeft * RULES.ballBonus;
-    game.score += bonus;
-    events.push({ type: 'censure', bonus });
-  }
   if (standing && game.ballsLeft > 0) {
     game.phase = 'aiming';
     return;
   }
+  const issue = issueDeLaManche(game);
+  let bonus = 0;
+  if (issue === 'censure') {
+    bonus = RULES.censureBonus + game.ballsLeft * RULES.ballBonus;
+    events.push({ type: 'censure', bonus });
+  } else if (issue === 'promulguee') {
+    bonus = RULES.promulgationBonus;
+  } else if (issue === 'adoptee-493') {
+    bonus = RULES.bonus493;
+  }
+  game.score += bonus;
+  game.issues.push({ id: game.loi.id, issue, bonus });
+  events.push({ type: 'issue', issue, bonus, round: game.round, titre: game.loi.titre, piege: estPiege(game.loi) });
   if (game.round >= RULES.rounds - 1) {
     game.phase = 'gameOver';
     events.push({ type: 'gameOver', score: game.score });

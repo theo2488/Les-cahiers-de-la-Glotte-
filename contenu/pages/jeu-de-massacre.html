@@ -1,9 +1,9 @@
 <!--
 titre: Le jeu de massacre de l'hémicycle
-resume: Un chamboule-tout parlementaire : on fait tomber les bancs de l'Assemblée à coups de boulettes d'amendements.
+resume: Un chamboule-tout parlementaire : à chaque manche un texte de loi, un scrutin, et des bancs à faire tomber à coups de boulettes d'amendements.
 script: jeu/main.js
 -->
-<p>Une récré entre deux cahiers. On roule des amendements en boulettes et on vise la tribune. Les députés sont des archétypes inventés : ici comme ailleurs, la colère vise le système, pas des personnes.</p>
+<p>Une récré entre deux cahiers. À chaque manche, un texte arrive à l'ordre du jour, tiré au sort. Son scrutin remplit les bancs, et on y lance des amendements roulés en boulettes. Les députés sont des archétypes inventés, les textes et les scrutins aussi : ici comme ailleurs, la colère vise le système, pas des personnes.</p>
 
 <section class="jeu" aria-labelledby="jeu-titre">
 <h2 id="jeu-titre" class="invisible">Partie en cours</h2>
@@ -15,7 +15,18 @@ script: jeu/main.js
 <div><dt>Record</dt><dd id="jeu-record">0</dd></div>
 </dl>
 
-<canvas id="jeu-scene" class="jeu-scene" width="960" height="540" tabindex="0" aria-label="Plateau de jeu : une pyramide de députés fictifs sur la tribune de l'hémicycle." aria-describedby="jeu-aide"></canvas>
+<div class="jeu-loi">
+<p id="jeu-loi-nature" class="jeu-loi-nature">À l'ordre du jour</p>
+<p id="jeu-loi-titre" class="jeu-loi-titre">Le texte s'affiche ici.</p>
+<dl class="jeu-scrutin">
+<div class="pour"><dt>Pour</dt><dd id="jeu-vote-pour">0</dd></div>
+<div class="contre"><dt>Contre</dt><dd id="jeu-vote-contre">0</dd></div>
+<div class="abstention"><dt>Abstention</dt><dd id="jeu-vote-abstention">0</dd></div>
+<div class="absent"><dt>Absents</dt><dd id="jeu-vote-absent">0</dd></div>
+</dl>
+</div>
+
+<canvas id="jeu-scene" class="jeu-scene" width="960" height="540" tabindex="0" aria-label="Plateau de jeu : l'hémicycle, avec une pyramide de députés fictifs assis sur les bancs, composée d'après le scrutin du texte à l'ordre du jour." aria-describedby="jeu-aide"></canvas>
 
 <p id="jeu-aide" class="jeu-aide">À la souris ou au doigt : appuie, tire vers l'arrière, lâche. Au clavier (clique d'abord sur le plateau) : flèches haut et bas pour l'angle, gauche et droite pour la puissance, Espace pour lancer.</p>
 
@@ -31,21 +42,31 @@ script: jeu/main.js
 </section>
 
 <h2>Règlement intérieur</h2>
-<p>Trois manches, trois boulettes par manche. Chaque député renversé rapporte des points selon son archétype.</p>
+<p>Trois manches, trois boulettes par manche, un texte par manche. Les bancs sont remplis à la proportionnelle du scrutin : beaucoup de Pour, beaucoup de Godillots ; un vendredi soir, beaucoup d'Absents. Chaque député renversé rapporte des points selon son archétype.</p>
 <ul class="jeu-archetypes">
-<li><span class="jeu-pastille frondeur"></span><strong>Le Frondeur</strong> : 10 points.</li>
-<li><span class="jeu-pastille rapporteur"></span><strong>Le Rapporteur</strong> : 15 points.</li>
+<li><span class="jeu-pastille godillot"></span><strong>Le Godillot</strong> (vote pour) : 10 points.</li>
+<li><span class="jeu-pastille frondeur"></span><strong>Le Frondeur</strong> (vote contre) : 15 points.</li>
+<li><span class="jeu-pastille amendeur"></span><strong>L'Amendeur</strong> (vote contre) : 25 points. Lesté par sa pile d'amendements, il faut le toucher deux fois.</li>
+<li><span class="jeu-pastille abstentionniste"></span><strong>L'Abstentionniste</strong> : 5 points. Il regarde ailleurs.</li>
 <li><span class="jeu-pastille absent"></span><strong>L'Absent</strong> : 2 points. Il n'était pas vraiment là.</li>
-<li><span class="jeu-pastille amendeur"></span><strong>L'Amendeur</strong> : 25 points. Lesté par sa pile d'amendements, il faut le toucher deux fois.</li>
-<li><span class="jeu-pastille perchoir"></span><strong>Le Perchoir</strong> : 50 points. Toujours tout en haut.</li>
+<li><span class="jeu-pastille perchoir"></span><strong>Le Perchoir</strong> : 50 points. Il préside, tout en haut, et ne vote pas.</li>
+</ul>
+
+<h2>Le sort du texte</h2>
+<p>À la fin de la manche, on compte ceux qui sont encore assis.</p>
+<ul>
+<li><strong>Promulguée</strong> : il reste plus de Pour que de Contre debout. 80 points. Autrement dit : viser les Frondeurs, épargner les Godillots.</li>
+<li><strong>Rejetée</strong> : la majorité n'y est pas. Rien.</li>
+<li><strong>Adoptée sans vote</strong> : un 49.3 est passé par là et il reste du monde sur les bancs. 40 points.</li>
+<li><strong>Motion de censure</strong> : tout l'hémicycle est tombé, le texte avec. 100 points, plus 40 par boulette pas encore lancée.</li>
 </ul>
 
 <h2>Procédures spéciales</h2>
 <ul>
 <li><strong>49.3</strong> : une fois par partie, la boulette suivante passe en force et renverse tout ce qu'elle touche, obstruction comprise.</li>
-<li><strong>Motion de censure</strong> : faire tomber tout l'hémicycle avant la fin de la manche rapporte 100 points, plus 40 par boulette pas encore lancée.</li>
+<li><strong>Le piège budgétaire</strong> : certains textes (PLFSS, PLF, PLFR) arrivent sans majorité. Les bancs sont cadenassés, les boulettes rebondissent. La seule réponse est le 49.3, qui ne s'use pas sur ces textes-là. Sans lui, le texte est rejeté.</li>
 <li><strong>Remaniement</strong> : à chaque manche, les bancs sont redistribués et la pyramide grandit.</li>
 <li><strong>Dissolution</strong> : à la fin de la troisième manche, on compte les points.</li>
 </ul>
 
-<p class="jeu-mention">Œuvre satirique. Les personnages sont des archétypes fictifs : toute ressemblance avec des parlementaires existants serait fortuite. Rien n'est enregistré ni envoyé : le record s'efface quand on quitte la page.</p>
+<p class="jeu-mention">Œuvre satirique. Les personnages sont des archétypes fictifs : toute ressemblance avec des parlementaires existants serait fortuite. Les textes et les chiffres des scrutins sont inventés, eux aussi : ne pas les citer comme de vrais résultats. Rien n'est enregistré ni envoyé : le record s'efface quand on quitte la page.</p>
