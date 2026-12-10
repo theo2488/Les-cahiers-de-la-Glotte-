@@ -189,10 +189,11 @@ Les chiffres se tracent directement dans la page, en HTML et CSS, sans image : b
 
 ## Le jeu de massacre de l'hémicycle
 
-Une page de récré, `/jeu-de-massacre/` : un chamboule-tout satirique où l'on fait tomber une pyramide de députés **fictifs** à coups de boulettes d'amendements. Trois manches de trois boulettes, un 49.3 par partie, une motion de censure si tout tombe. Le jeu se joue à la souris, au doigt ou au clavier.
+Une page de récré, `/jeu-de-massacre/` : un chamboule-tout satirique où l'on fait tomber une pyramide de députés **fictifs** à coups de boulettes d'amendements. Trois manches de trois boulettes, un 49.3 par partie, une motion de censure si tout tombe. À chaque manche, un texte de loi inventé est tiré au sort : son scrutin remplit les bancs, et la manche se termine par une promulgation ou un rejet. Certains textes budgétaires (PLFSS, PLF, PLFR) sont des pièges auxquels seul le 49.3 répond. Le jeu se joue à la souris, au doigt ou au clavier.
 
 - Le texte de la page : `contenu/pages/jeu-de-massacre.html`. Le bloc qui l'annonce sur l'accueil : `contenu/blocs/jeu-de-massacre.html`.
-- Le jeu : `public/jeu/game.js` (les règles et la physique) et `public/jeu/main.js` (le dessin et les commandes). Les styles sont à la fin de `public/styles.css`.
+- Le jeu : `public/jeu/game.js` (les règles et la physique), `public/jeu/lois.js` (la base des textes, le tirage et la répartition des bancs) et `public/jeu/main.js` (le dessin et les commandes).
+- Pour ajouter un texte : une ligne `loi(...)` dans `LOIS` (`public/jeu/lois.js`), avec quatre nombres (pour, contre, abstention, absents) qui totalisent 577. Un texte `budgetaire` sans majorité devient un piège. Textes et scrutins sont inventés : pas de vrai résultat, pas de nom de personne ni de groupe. Les tests refusent une fiche mal remplie. Les styles sont à la fin de `public/styles.css`.
 - Une page fixe peut charger son propre script avec une ligne `script: dossier/fichier.js` dans son en-tête (fichier rangé dans `public/`). La page reçoit alors une politique de sécurité du contenu (CSP) stricte : seuls les fichiers du site peuvent s'y exécuter ou s'y charger.
 - Rien n'est stocké ni envoyé : le record s'efface quand on quitte la page.
 

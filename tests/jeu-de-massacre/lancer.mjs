@@ -1,6 +1,9 @@
 // Lance les tests du jeu : node build.mjs && node tests/jeu-de-massacre/lancer.mjs (ou npm test).
 import { readFile } from 'node:fs/promises';
-import { tests } from './jeu.test.js';
+import { tests as testsDuJeu } from './jeu.test.js';
+import { tests as testsDesLois } from './lois.test.js';
+
+const tests = [...testsDuJeu, ...testsDesLois];
 
 const racine = new URL('../../', import.meta.url);
 const readText = (chemin) => readFile(new URL(chemin, racine), 'utf8');

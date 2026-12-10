@@ -8,6 +8,13 @@ import {
   createGame, launch, arm493, step, nextRound,
   velocityFromDrag, velocityFromAngle, predictTrajectory,
 } from '../../public/jeu/game.js';
+import { LOIS } from '../../public/jeu/lois.js';
+
+// Des textes imposés, pour que les tests de règles ne dépendent pas du tirage au sort.
+const parId = (id) => LOIS.find((l) => l.id === id);
+const ORDINAIRE = parId('simplification');
+const ORDINAIRES = [ORDINAIRE, parId('ministere'), parId('numero-vert')];
+const partie = (graine) => createGame(graine, { lois: ORDINAIRES });
 
 export const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -32,7 +39,7 @@ function settle(game) {
 test('chaque manche empile les rangées prévues, avec un seul perchoir au sommet', () => {
   for (let r = 0; r < RULES.rounds; r++) {
     const rows = rowsForRound(r);
-    const boxes = buildRound(r, createRng(42));
+    const boxes = buildRound(r, createRng(42), ORDINAIRE);
     equal(boxes.length, rows.reduce((a, b) => a + b, 0), `nombre de boîtes, manche ${r + 1}`);
     const top = boxes.filter((b) => b.row === rows.length - 1);
     equal(top.length, 1, 'une seule boîte au sommet');
@@ -43,7 +50,7 @@ test('chaque manche empile les rangées prévues, avec un seul perchoir au somme
 
 test('les boîtes reposent sur la tribune, sans chevauchement ni débordement', () => {
   for (let r = 0; r < RULES.rounds; r++) {
-    const boxes = buildRound(r, createRng(9));
+    const boxes = buildRound(r, createRng(9), ORDINAIRE);
     for (const b of boxes) {
       ok(b.x >= TABLE.x && b.x + b.w <= TABLE.x + TABLE.width, `boîte ${b.id} hors de la tribune`);
       ok(b.y >= 0, `boîte ${b.id} hors de la scène`);
@@ -61,8 +68,8 @@ test('les boîtes reposent sur la tribune, sans chevauchement ni débordement', 
 });
 
 test('la même graine donne la même disposition (remaniement reproductible)', () => {
-  const a = buildRound(2, createRng(1234)).map((b) => b.type).join();
-  const b = buildRound(2, createRng(1234)).map((b2) => b2.type).join();
+  const a = buildRound(2, createRng(1234), ORDINAIRE).map((b) => b.type).join();
+  const b = buildRound(2, createRng(1234), ORDINAIRE).map((b2) => b2.type).join();
   equal(a, b, 'dispositions identiques');
 });
 
@@ -79,14 +86,14 @@ test('tous les archétypes ont des points et une résistance valides', () => {
 /* ---------- Physique ---------- */
 
 test('une pyramide intacte reste debout', () => {
-  const g = createGame(7);
+  const g = partie(7);
   for (let i = 0; i < 180; i++) step(g, 1 / 60);
   ok(g.boxes.every((b) => b.state === 'standing'), 'une boîte est tombée sans être touchée');
   equal(g.score, 0, 'aucun point sans tir');
 });
 
 test('une boîte ne tombe que lorsqu’elle a perdu tous ses appuis', () => {
-  const boxes = buildRound(0, createRng(3)); // rangées 3, 2, 1
+  const boxes = buildRound(0, createRng(3), ORDINAIRE); // rangées 3, 2, 1
   const row0 = boxes.filter((b) => b.row === 0);
   const row1 = boxes.filter((b) => b.row === 1);
   row0[0].state = 'down';
@@ -111,7 +118,7 @@ test('l’Amendeur encaisse deux coups, avec un délai entre deux coups', () => 
 test('un tir bien ajusté renverse des boîtes et le score correspond', () => {
   for (let vx = 500; vx <= 1200; vx += 50) {
     for (let vy = -900; vy <= 0; vy += 60) {
-      const g = createGame(3);
+      const g = partie(3);
       ok(launch(g, vx, vy), 'lancer refusé');
       const events = settle(g);
       const knocked = g.boxes.filter((b) => b.state !== 'standing');
@@ -128,7 +135,7 @@ test('un tir bien ajusté renverse des boîtes et le score correspond', () => {
 /* ---------- Règles ---------- */
 
 test('une manche compte trois balles et une partie trois manches', () => {
-  const g = createGame(11);
+  const g = partie(11);
   for (let r = 0; r < RULES.rounds; r++) {
     equal(g.round, r, 'numéro de manche');
     for (let i = 0; i < RULES.ballsPerRound; i++) {
@@ -146,11 +153,12 @@ test('une manche compte trois balles et une partie trois manches', () => {
   equal(g.phase, 'gameOver', 'dissolution après la dernière manche');
   ok(!launch(g, -600, -100), 'pas de lancer après la dissolution');
   ok(!nextRound(g), 'pas de manche après la dissolution');
-  equal(g.score, 0, 'aucun point en tirant dans le vide');
+  // Personne n'est tombé : les trois textes, majoritaires, sont promulgués.
+  equal(g.score, RULES.rounds * RULES.promulgationBonus, 'seuls les bonus de promulgation comptent');
 });
 
 test('motion de censure : bonus quand tout l’hémicycle est tombé', () => {
-  const g = createGame(5);
+  const g = partie(5);
   for (const b of g.boxes) b.state = 'down';
   launch(g, -600, -100);
   const events = settle(g);
@@ -161,7 +169,7 @@ test('motion de censure : bonus quand tout l’hémicycle est tombé', () => {
 });
 
 test('le 49.3 ne sert qu’une fois et renverse l’Amendeur d’un seul coup', () => {
-  const g = createGame(8);
+  const g = partie(8);
   ok(arm493(g), 'premier 49.3 accepté');
   ok(!arm493(g), 'pas de double engagement');
   ok(launch(g, -600, -100), 'lancer accepté');
@@ -176,7 +184,7 @@ test('le 49.3 ne sert qu’une fois et renverse l’Amendeur d’un seul coup', 
 /* ---------- Entrées invalides ---------- */
 
 test('les lancers invalides sont refusés et la vitesse est bornée', () => {
-  const g = createGame(2);
+  const g = partie(2);
   ok(!launch(g, Number.NaN, 0), 'NaN refusé');
   ok(!launch(g, Infinity, 0), 'Infinity refusé');
   ok(!launch(g, 0, 0), 'vitesse nulle refusée');
@@ -187,7 +195,7 @@ test('les lancers invalides sont refusés et la vitesse est bornée', () => {
 });
 
 test('step ignore les pas de temps invalides et borne les grands pas', () => {
-  const g = createGame(4);
+  const g = partie(4);
   for (const dt of [Number.NaN, -1, 0, Infinity, -Infinity]) equal(step(g, dt).length, 0, `dt=${dt}`);
   step(g, 1e6);
   ok(g.boxes.every((b) => b.state === 'standing'), 'un très grand pas ne casse rien');
@@ -218,7 +226,7 @@ test('la trajectoire prévue reste dans la scène', () => {
 
 /* ---------- Sécurité du code publié ---------- */
 
-const JS_DU_JEU = ['public/jeu/game.js', 'public/jeu/main.js'];
+const JS_DU_JEU = ['public/jeu/game.js', 'public/jeu/lois.js', 'public/jeu/main.js'];
 const PAGE_SOURCE = 'contenu/pages/jeu-de-massacre.html';
 const PAGE_CONSTRUITE = 'dist/jeu-de-massacre/index.html';
 
